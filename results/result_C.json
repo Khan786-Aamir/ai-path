@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "scene_id": "C",
+  "request": "Find three routes and recommend the shortest.",
+  "status": "infeasible",
+  "preference": "shortest",
+  "constraints_applied": {
+    "start": [
+      1.0,
+      5.0,
+      2.0
+    ],
+    "goal": [
+      9.0,
+      5.0,
+      2.0
+    ],
+    "max_altitude": 9.0,
+    "max_distance": 30.0,
+    "clearance": 0.5,
+    "obstacle_ids": [
+      "wall"
+    ]
+  },
+  "routes": [],
+  "recommended_route_id": null,
+  "attempts": 0,
+  "max_attempts": 12,
+  "explanation": "No feasible route exists: Obstacle(s) [wall] inflated by clearance 0.5 m span the entire allowed cross-section at x=5.000 m between start and goal.",
+  "shortfall": {
+    "kind": "proven",
+    "code": "WALL_SEPARATES_START_GOAL",
+    "reason": "Obstacle(s) [wall] inflated by clearance 0.5 m span the entire allowed cross-section at x=5.000 m between start and goal."
+  }
+}

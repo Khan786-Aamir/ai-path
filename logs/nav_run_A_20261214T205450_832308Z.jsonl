@@ -1,0 +1,1 @@
+{"timestamp": "2026-12-14T20:54:53.292069+00:00", "event": "run_error", "code": "LLM_FAILURE", "error": "LLM request failed after 3 attempt(s): Error code: 404 - The model `llama-3.3-70b-versatile` does not exist or you do not have access to it."}

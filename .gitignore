@@ -1,0 +1,13 @@
+# Environment & secrets
+.env
+*.env.local
+
+# Virtual environment & caches
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Transient session state
+session.json
+*.session.json

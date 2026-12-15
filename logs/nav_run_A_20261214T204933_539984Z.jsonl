@@ -1,0 +1,29 @@
+{"timestamp": "2026-12-14T20:49:33.540514+00:00", "event": "session_loaded", "session_path": "C:\\Users\\aamir\\OneDrive\\Desktop\\PathPilot AI\\scripts\\..\\session.json", "previous_requests_count": 2, "constraints": {"start": [1.0, 5.0, 2.0], "goal": [9.0, 5.0, 2.0], "max_altitude": 4.0, "max_distance": 30.0, "clearance": 0.5, "obstacle_ids": ["O1", "O2"]}}
+{"timestamp": "2026-12-14T20:49:33.543460+00:00", "event": "llm_turn", "turn": 1, "tool_calls": [{"name": "update_constraints", "arguments": {"preference": "clearance"}}], "has_content": false}
+{"timestamp": "2026-12-14T20:49:33.545574+00:00", "event": "tool_call", "tool": "update_constraints", "arguments": {"preference": "clearance"}, "attempt": 0, "retry": 0}
+{"timestamp": "2026-12-14T20:49:33.545764+00:00", "event": "constraints_updated", "changed": {"preference": "clearance"}, "active": {"start": [1.0, 5.0, 2.0], "goal": [9.0, 5.0, 2.0], "max_altitude": 4.0, "max_distance": 30.0, "clearance": 0.5, "obstacle_ids": ["O1", "O2"]}}
+{"timestamp": "2026-12-14T20:49:33.546000+00:00", "event": "llm_turn", "turn": 2, "tool_calls": [{"name": "check_feasibility", "arguments": {}}], "has_content": false}
+{"timestamp": "2026-12-14T20:49:33.546124+00:00", "event": "tool_call", "tool": "check_feasibility", "arguments": {}, "attempt": 0, "retry": 0}
+{"timestamp": "2026-12-14T20:49:33.576959+00:00", "event": "feasibility_result", "feasible": true, "proven_infeasible": false, "code": null, "reason": null}
+{"timestamp": "2026-12-14T20:49:33.577361+00:00", "event": "llm_turn", "turn": 3, "tool_calls": [{"name": "generate_routes", "arguments": {"strategy": "direct", "num_candidates": 1}}], "has_content": false}
+{"timestamp": "2026-12-14T20:49:33.577516+00:00", "event": "tool_call", "tool": "generate_routes", "arguments": {"strategy": "direct", "num_candidates": 1}, "attempt": 0, "retry": 0}
+{"timestamp": "2026-12-14T20:49:33.578081+00:00", "event": "generate_routes", "attempt": 1, "strategy": "direct", "generated_count": 1, "candidate_ids": ["C1"]}
+{"timestamp": "2026-12-14T20:49:33.578338+00:00", "event": "llm_turn", "turn": 4, "tool_calls": [{"name": "validate_route", "arguments": {}}], "has_content": false}
+{"timestamp": "2026-12-14T20:49:33.578852+00:00", "event": "tool_call", "tool": "validate_route", "arguments": {}, "attempt": 1, "retry": 0}
+{"timestamp": "2026-12-14T20:49:33.579089+00:00", "event": "validation_result", "route_id": "X1", "candidate_id": "C1", "status": "invalid", "failed_checks": ["obstacle_clearance"], "errors": []}
+{"timestamp": "2026-12-14T20:49:33.579454+00:00", "event": "llm_turn", "turn": 5, "tool_calls": [{"name": "generate_routes", "arguments": {"strategy": "clearance_maximizing", "num_candidates": 6}}], "has_content": false}
+{"timestamp": "2026-12-14T20:49:33.579651+00:00", "event": "tool_call", "tool": "generate_routes", "arguments": {"strategy": "clearance_maximizing", "num_candidates": 6}, "attempt": 1, "retry": 0}
+{"timestamp": "2026-12-14T20:49:33.800293+00:00", "event": "generate_routes", "attempt": 2, "strategy": "clearance_maximizing", "generated_count": 6, "candidate_ids": ["C2", "C3", "C4", "C5", "C6", "C7"]}
+{"timestamp": "2026-12-14T20:49:33.801018+00:00", "event": "llm_turn", "turn": 6, "tool_calls": [{"name": "validate_route", "arguments": {}}], "has_content": false}
+{"timestamp": "2026-12-14T20:49:33.801582+00:00", "event": "tool_call", "tool": "validate_route", "arguments": {}, "attempt": 2, "retry": 0}
+{"timestamp": "2026-12-14T20:49:33.801948+00:00", "event": "validation_result", "route_id": "C2", "status": "valid", "length_m": 16.123, "min_clearance_m": 3.0}
+{"timestamp": "2026-12-14T20:49:33.802153+00:00", "event": "validation_result", "route_id": "C3", "status": "valid", "length_m": 10.071, "min_clearance_m": 0.5}
+{"timestamp": "2026-12-14T20:49:33.802327+00:00", "event": "validation_result", "route_id": "C4", "status": "valid", "length_m": 10.071, "min_clearance_m": 0.5}
+{"timestamp": "2026-12-14T20:49:33.802927+00:00", "event": "validation_result", "route_id": "C5", "status": "valid", "length_m": 13.662, "min_clearance_m": 1.543}
+{"timestamp": "2026-12-14T20:49:33.803362+00:00", "event": "validation_result", "route_id": "C6", "status": "valid", "length_m": 10.277, "min_clearance_m": 0.6}
+{"timestamp": "2026-12-14T20:49:33.803761+00:00", "event": "validation_result", "route_id": "C7", "status": "valid", "length_m": 10.722, "min_clearance_m": 0.8}
+{"timestamp": "2026-12-14T20:49:33.805233+00:00", "event": "llm_turn", "turn": 7, "tool_calls": [{"name": "rank_routes", "arguments": {}}], "has_content": false}
+{"timestamp": "2026-12-14T20:49:33.805403+00:00", "event": "tool_call", "tool": "rank_routes", "arguments": {}, "attempt": 2, "retry": 0}
+{"timestamp": "2026-12-14T20:49:33.806786+00:00", "event": "ranking_decision", "preference": "clearance", "recommended_route_id": "R1", "ranked_routes": [{"id": "R1", "rank": 1, "length_m": 16.123, "min_clearance_m": 3.0, "waypoints_count": 7}, {"id": "R2", "rank": 2, "length_m": 13.662, "min_clearance_m": 1.543, "waypoints_count": 4}, {"id": "R3", "rank": 3, "length_m": 10.722, "min_clearance_m": 0.8, "waypoints_count": 4}]}
+{"timestamp": "2026-12-14T20:49:33.807071+00:00", "event": "llm_turn", "turn": 8, "tool_calls": [], "has_content": true}
+{"timestamp": "2026-12-14T20:49:33.807260+00:00", "event": "final_recommendation", "recommended_route_id": "R1", "routes_count": 3, "attempts": 2, "tool_retries": 0, "explanation": "Recommended route R1 (rank 1, preference=clearance): length_m=16.123 m, min_clearance_m=3.000 m out of 3 distinct valid route(s). Rejected 1 invalid candidate route(s) during validation."}

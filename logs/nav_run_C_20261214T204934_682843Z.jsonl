@@ -1,0 +1,8 @@
+{"timestamp": "2026-12-14T20:49:34.685593+00:00", "event": "llm_turn", "turn": 1, "tool_calls": [{"name": "update_constraints", "arguments": {"preference": "shortest"}}], "has_content": false}
+{"timestamp": "2026-12-14T20:49:34.686118+00:00", "event": "tool_call", "tool": "update_constraints", "arguments": {"preference": "shortest"}, "attempt": 0, "retry": 0}
+{"timestamp": "2026-12-14T20:49:34.686435+00:00", "event": "constraints_updated", "changed": {"preference": "shortest"}, "active": {"start": [1.0, 5.0, 2.0], "goal": [9.0, 5.0, 2.0], "max_altitude": 9.0, "max_distance": 30.0, "clearance": 0.5, "obstacle_ids": ["wall"]}}
+{"timestamp": "2026-12-14T20:49:34.688570+00:00", "event": "llm_turn", "turn": 2, "tool_calls": [{"name": "check_feasibility", "arguments": {}}], "has_content": false}
+{"timestamp": "2026-12-14T20:49:34.688890+00:00", "event": "tool_call", "tool": "check_feasibility", "arguments": {}, "attempt": 0, "retry": 0}
+{"timestamp": "2026-12-14T20:49:34.689086+00:00", "event": "feasibility_result", "feasible": false, "proven_infeasible": true, "code": "WALL_SEPARATES_START_GOAL", "reason": "Obstacle(s) [wall] inflated by clearance 0.5 m span the entire allowed cross-section at x=5.000 m between start and goal."}
+{"timestamp": "2026-12-14T20:49:34.689314+00:00", "event": "llm_turn", "turn": 3, "tool_calls": [], "has_content": true}
+{"timestamp": "2026-12-14T20:49:34.689429+00:00", "event": "final_recommendation", "recommended_route_id": null, "routes_count": 0, "attempts": 0, "tool_retries": 0, "explanation": "No feasible route exists: Obstacle(s) [wall] inflated by clearance 0.5 m span the entire allowed cross-section at x=5.000 m between start and goal."}
