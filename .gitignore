@@ -11,3 +11,8 @@ __pycache__/
 # Transient session state
 session.json
 *.session.json
+backend_api/.sessions/
+
+# Frontend build artifacts
+frontend/node_modules/
+frontend/dist/

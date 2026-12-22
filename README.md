@@ -1,62 +1,72 @@
-# PathPilot AI — Autonomous 3D Navigation AI Agent
+# PathPilot AI — Autonomous 3D Navigation AI Agent & Web Studio
 
-PathPilot AI is an autonomous 3D navigation agent that interprets natural-language flight requests, uses an LLM exclusively for planning and deterministic tool selection, validates entire 3D polyline segments against bounds, altitude limits, obstacle clearance, and maximum travel distance, retries invalid routes or failed tool calls within bounded limits, and ranks up to three distinct valid routes.
+PathPilot AI is a full-stack autonomous 3D drone navigation platform combining a deterministic Python navigation backend (`nav_agent`), a FastAPI REST integration layer (`backend_api`), and an interactive React + Three.js 3D web studio (`frontend`).
 
 ---
 
-## Architecture Overview
+## Architecture
 
 ```mermaid
 flowchart TD
-    CLI["run.py CLI<br/>(--scene, --request, --out, --session)"] --> Agent["NavigationAgent<br/>(nav_agent/agent.py)"]
+    UI["React + Vite + Tailwind + R3F<br/>(frontend/)"] -->|Axios REST /api/*| API["FastAPI Gateway<br/>(backend_api/main.py)"]
+    CLI["run.py CLI"] --> Agent["NavigationAgent<br/>(nav_agent/agent.py)"]
+    API -->|Delegates directly| Agent
+
     Agent --> Session["Session Manager<br/>(nav_agent/session.py)"]
     Agent --> Planner["NavigationPlanner<br/>(nav_agent/planner.py)"]
-    Planner <-->|Tool Calls & Results| LLM["LLM Client<br/>(nav_agent/llm.py)<br/>OpenAI-compatible / Ollama / Stub"]
-    Planner -->|Bounded Retries <= 3| Tools["Deterministic Tool Registry<br/>(nav_agent/tools.py)"]
+    Planner <-->|Tool Calling| LLM["LLM Client<br/>(OpenAI-compatible / Ollama / Stub)"]
+    Planner -->|Bounded Retries <= 3| Tools["Deterministic Tools<br/>(nav_agent/tools.py)"]
 
-    Tools --> Constraints["update_constraints"]
-    Tools --> Feas["check_feasibility<br/>(nav_agent/feasibility.py)"]
-    Tools --> Gen["generate_routes<br/>(3D A* + Detours + Shortcut)"]
-    Tools --> Val["validate_route<br/>(nav_agent/validator.py)"]
-    Tools --> Met["calculate_metrics<br/>(nav_agent/metrics.py)"]
-    Tools --> Rank["rank_routes<br/>(nav_agent/ranking.py)"]
+    Tools --> Feas["Feasibility Prover<br/>(nav_agent/feasibility.py)"]
+    Tools --> Val["Segment Validator<br/>(nav_agent/validator.py)"]
+    Tools --> Met["Metrics<br/>(nav_agent/metrics.py)"]
+    Tools --> Rank["Ranking Engine<br/>(nav_agent/ranking.py)"]
+    Val & Met & Rank --> Geom["Exact 3D Geometry<br/>(nav_agent/geometry.py)"]
 
-    Val --> Geom["Exact 3D Geometry<br/>(nav_agent/geometry.py)"]
-    Met --> Geom
-    Rank --> Geom
-
-    Agent --> Result["Schema-Validated Result Builder<br/>(nav_agent/result.py)<br/>schema/result.schema.json"]
-    Agent --> Logger["JSONL Audit Logger<br/>(nav_agent/logger.py)<br/>logs/*.jsonl"]
+    Agent --> Result["Schema Validator<br/>(schema/result.schema.json)"]
+    Agent --> Logger["JSONL Audit Logger<br/>(logs/*.jsonl)"]
 ```
 
-### Key Design Principles
-- **Separation of Reasoning & Geometry:** The LLM never invents coordinates; it selects deterministic tools (`update_constraints`, `check_feasibility`, `generate_routes`, `validate_route`, `calculate_metrics`, `rank_routes`) and explains computed results.
-- **Exact Segment Validation:** Line-segment to axis-aligned box distance is solved analytically as a convex piecewise-quadratic function over $t \in [0, 1]$ with $10^{-6}\text{ m}$ tolerance.
-- **Distinct Route Diversity:** Candidate routes are filtered via bidirectional sampled Hausdorff distance ($\ge 1.5\text{ m}$ at $0.02\text{ m}$ resolution).
-- **Honesty & Bounded Retries:** At most `12` planning attempts per request and `3` retries per failed tool call. Only routes passing deterministic validation appear in `routes`; `infeasible` is reported only when mathematically proven (`START_OR_GOAL_INVALID`, `DISTANCE_LIMIT`, or separating cross-section / conservative 3D voxel disconnection).
+### Layers
+1. **Navigation Backend (`nav_agent/`, `run.py`):** Unchanged deterministic 3D navigation engine (adaptive 3D lattice A*, bottleneck-clearance Dijkstra, analytical segment-to-AABB clearance, bidirectional `1.5 m` distinctness, mathematical infeasibility proofs, bounded retries, and JSONL logging).
+2. **Backend API (`backend_api/`):** Thin FastAPI wrapper exposing REST endpoints without altering any routing or validation logic:
+   - `GET /api/health` — Backend service health status.
+   - `GET /api/scenes` — Lists available dataset filenames (`["case_a.json", "case_b.json", "case_c.json"]`).
+   - `GET /api/scenes/{scene_name}` — Returns full scene geometry (`bounds`, `obstacles`, `start`, `goal`, constraints) for 3D viewport rendering.
+   - `POST /api/navigate` — Accepts `{"scene": "case_a.json", "request": "..."}` (plus optional `session_id` / uploaded `scene_data`) and returns the exact JSON output produced by `NavigationAgent`.
+   - `GET /api/session/{session_id}` & `POST /api/session/reset` — Synchronizes or resets multi-turn session state.
+3. **Frontend (`frontend/`):** Modern TypeScript SaaS web application built with React, Vite, Tailwind CSS, React Three Fiber (`@react-three/fiber` + `@react-three/drei`), Three.js, Framer Motion, React Icons, Axios, and React Markdown:
+   - **Landing Page:** Dark glassmorphism hero with 3D animated quadrotor drone, floating particles, 3D grid, glowing route trajectories, scroll indicator, and capability cards.
+   - **3D Navigation Studio:** Two-column responsive workspace with scene dropdown + custom JSON upload, prompt presets, multi-turn session memory, interactive React Three Fiber 3D viewport (Start, Goal, Obstacles, Altitude Cap Plane, Routes R1/R2/R3/Rejected in Green/Blue/Orange/Red, animated moving drone, camera presets), live Navigation Process Viewer, animated Metric Cards, ChatGPT-style AI Decision Markdown panel, Execution Pipeline Timeline, Execution History, Dark/Light mode toggle, Copy JSON, and Download Result JSON.
+
+---
+
+## Screenshots
+
+| Landing Page (3D Animated Hero) | 3D Navigation Studio (Viewport + Controls) |
+| --- | --- |
+| ![Landing Page Placeholder](docs/screenshots/landing-placeholder.png) | ![Dashboard Viewport Placeholder](docs/screenshots/dashboard-placeholder.png) |
+
+| AI Decision & Execution Timeline | Multi-Route 3D Inspection & History |
+| --- | --- |
+| ![AI Decision Placeholder](docs/screenshots/ai-decision-placeholder.png) | ![Routes Table Placeholder](docs/screenshots/routes-placeholder.png) |
 
 ---
 
 ## Installation
 
-Python **3.10+** is required.
-
+### 1. Backend & FastAPI Setup (Python 3.10+)
 ```powershell
-# Activate the existing virtual environment (Windows PowerShell)
+# Activate existing virtual environment (Windows PowerShell)
 .\venv\Scripts\Activate.ps1
 
-# Or install dependencies into a fresh virtual environment
-python -m venv venv
-.\venv\Scripts\Activate.ps1
+# Install core + FastAPI dependencies
 pip install -r requirements.txt
+pip install -r backend_api/requirements.txt
 ```
 
----
-
-## Environment Setup
-
-Copy `.env.example` to `.env` and configure your LLM provider (never commit `.env` or API keys):
-
+### 2. Environment Configuration
+Copy `.env.example` to `.env` and configure your LLM provider (or omit API key to run the offline deterministic stub in `backend_api`):
 ```ini
 LLM_PROVIDER=openai_compatible
 LLM_BASE_URL=https://api.groq.com/openai/v1
@@ -64,69 +74,59 @@ LLM_MODEL=llama-3.3-70b-versatile
 LLM_API_KEY=your_api_key_here
 ```
 
-### Switching Providers (No Code Changes)
-- **Groq / OpenAI-compatible:** Set `LLM_PROVIDER=openai_compatible`, `LLM_BASE_URL`, `LLM_MODEL`, and `LLM_API_KEY`.
-- **Local Ollama:** Set `LLM_PROVIDER=ollama`, `LLM_BASE_URL=http://localhost:11434/v1`, `LLM_MODEL=llama3.1` (no API key needed).
-- **Offline Stub LLM (for deterministic testing / offline verification):** Set `LLM_PROVIDER=stub`.
+### 3. Frontend Setup (Node.js 18+)
+```powershell
+cd frontend
+npm install
+cd ..
+```
 
 ---
 
-## Running Commands
+## Run Commands
 
-### Single Request (Case A)
+### Run FastAPI Backend Server
+```powershell
+.\venv\Scripts\python.exe -m uvicorn backend_api.main:app --reload --port 8000
+```
+API docs available at `http://127.0.0.1:8000/docs`.
+
+### Run React + Vite Frontend
+```powershell
+cd frontend
+npm run dev
+```
+Open `http://localhost:5173` in your browser. Vite automatically proxies `/api/*` requests to `http://127.0.0.1:8000`.
+
+### Run Production Frontend Build
+```powershell
+cd frontend
+npm run build
+```
+
+### Run CLI Directly (Unchanged Backend)
 ```powershell
 python run.py --scene datasets/case_a.json --request "Find three routes and recommend the shortest." --out results/result_A.json
-```
-
-### Multi-Turn Session Workflow (Case A -> Case B -> Case B Greatest Clearance)
-```powershell
-python run.py --scene datasets/case_a.json --request "Find three routes and recommend the shortest." --out results/result_A.json --session session.json
-python run.py --scene datasets/case_a.json --request "Use case B obstacles and limit altitude to 4 m." --out results/result_B.json --session session.json
-python run.py --scene datasets/case_a.json --request "Now find the route with the greatest clearance among the feasible routes." --out results/result_B_clearance.json --session session.json
-```
-
-### Infeasible Scene (Case C)
-```powershell
-python run.py --scene datasets/case_c.json --request "Find three routes and recommend the shortest." --out results/result_C.json
-```
-
-### Run All Public Cases via Script
-```powershell
-.\scripts\run_all_cases.ps1
 ```
 
 ---
 
 ## Testing Commands
 
-All tests run completely offline with stubbed/mocked LLMs and validate outputs against `schema/result.schema.json`:
-
+### Backend Offline Test Suite
 ```powershell
 .\venv\Scripts\python.exe -m pytest -v
 ```
 
-Covered scenarios:
-- `tests/test_geometry.py` — exact point/segment-to-AABB distances, metrics, and $1.5\text{ m}$ distinctness checks
-- `tests/test_validator.py` — segment-through-obstacle rejection, exact clearance tolerance, bounds, altitude, distance, and waypoint limits
-- `tests/test_success_run.py` — Case A 3-route planning, multi-turn `--session` Case B & greatest-clearance replanning, and ranking tie-breakers
-- `tests/test_invalid_route.py` — rejection of invalid direct route and retry recovery
-- `tests/test_infeasible.py` — proven infeasibility (Case C wall, invalid start/goal, distance limit) and attempt-budget exhaustion (`not_found`)
-- `tests/test_malformed_input.py` — corrupt JSON, invalid bounds, missing scene file, and CLI exit code `0` behavior
-- `tests/test_tool_failure.py` — transient tool failure recovery within 3 retries and permanent tool failure termination
+### FastAPI Smoke Check
+```powershell
+.\venv\Scripts\python.exe -c "from fastapi.testclient import TestClient; from backend_api.main import app; c = TestClient(app); print(c.get('/api/scenes').json())"
+```
 
 ---
 
-## Assumptions
+## Assumptions & Limitations
 
-- The drone is modeled as a dimensionless 3D point moving along straight-line segments between consecutive waypoints (2 to 30 waypoints).
-- Obstacles are axis-aligned bounding boxes (`min` to `max` corners) and scene bounds are inclusive with $10^{-6}\text{ m}$ numerical tolerance.
-- When `--session` points to an existing session file, previously active constraints and obstacles are preserved and selectively updated by the new request (`Case X` resolves to `case_<x>.json` inside the `--scene` directory).
-- Every run writes a JSON-line execution log under `logs/` and exits with code `0` whenever the target output JSON file is successfully written.
-
----
-
-## Limitations
-
-- Route generation searches over an adaptive 3D coordinate lattice combined with geometric detours and greedy string-pulling shortcutting; extremely narrow non-axis-aligned diagonal gaps smaller than the lattice resolution may require additional attempts or fallback to `not_found`.
-- The conservative voxel infeasibility prover avoids false `infeasible` claims by only marking cells blocked when every point inside the cell is strictly within `clearance` of a single obstacle; tightly interleaved diagonal barriers might exhaust the 12-attempt budget and report `not_found` (`budget_exhausted`) rather than `infeasible` (`proven`).
-- When using `LLM_PROVIDER=stub` offline, natural-language constraint parsing relies on deterministic pattern matching rather than a full language model.
+- The navigation core models the drone as a dimensionless 3D point across straight-line segments (2 to 30 waypoints) with axis-aligned obstacle boxes and $10^{-6}\text{ m}$ numerical tolerance.
+- In `backend_api`, if `LLM_PROVIDER` and `LLM_API_KEY` are not configured in `.env`, the API server automatically falls back to the offline rule-based tool-calling stub (`OfflineRuleBasedStubLLM`) so the web studio works immediately out of the box without exposing or requiring API keys.
+- Browser-side execution history is stored in `localStorage`, while multi-turn constraint state is persisted server-side per `session_id` via `nav_agent/session.py`.
